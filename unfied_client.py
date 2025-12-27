@@ -384,7 +384,9 @@ class UnifiedClient:
             return
             
         try:
+            # Önce mesajı arayüzde göster ve giriş kutusunu temizle
             self.add_chat_message(message, "Me")
+            self.message_entry.delete(0, tk.END) # Bu satırı try bloğunun başına çekin
             
             iv = os.urandom(16)
             cipher = Cipher(
@@ -402,15 +404,16 @@ class UnifiedClient:
             final_data = iv + encrypted
             
             client = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+            # Zaman aşımı ekleyerek donmaları önleyin
+            client.settimeout(2.0) 
             client.connect((self.other_ip, self.send_port))
             client.send(final_data)
             client.close()
             
             self.log(f"Sent: '{message}' (encrypted)")
-            self.message_entry.delete(0, tk.END)
             
         except Exception as e:
-            self.log(f"Send error: {e}")
+            self.log(f"Send error (Connection failed): {e}")
             
     def receive_messages(self):
         server = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
